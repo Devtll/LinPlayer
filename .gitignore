@@ -1,0 +1,13 @@
+.DS_Store
+.build/
+.swiftpm/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+xcuserdata/
+
+# 打包产物（build_dmg.sh 输出）
+dist/
+
+# xcodegen 生成物（project.yml 为唯一真源）
+*.xcodeproj
