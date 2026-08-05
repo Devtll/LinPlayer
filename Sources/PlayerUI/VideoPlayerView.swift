@@ -272,7 +272,11 @@ public struct VideoPlayerView: View {
             onPrev: { Task { await switchTo(currentIndex - 1) } },
             onNext: { Task { await switchTo(currentIndex + 1) } },
             onEpisodes: { showEpisodes = true },
-            onBackgroundTap: { toggleControls() }
+            onBackgroundTap: { toggleControls() },
+            onMenuInteraction: { open in
+                // 菜单打开时暂停自动隐藏（否则选字幕/音轨时列表会随控制层一起消失），选择后恢复。
+                if open { cancelAutoHide() } else { scheduleAutoHide() }
+            }
         )
     }
 

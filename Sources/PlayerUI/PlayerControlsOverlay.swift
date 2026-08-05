@@ -20,6 +20,8 @@ public struct PlayerControlsOverlay: View {
     var onNext: () -> Void = {}
     var onEpisodes: () -> Void = {}
     var onBackgroundTap: () -> Void = {}
+    /// 菜单交互：true=菜单打开（暂停自动隐藏），false=完成选择（恢复计时）。
+    var onMenuInteraction: (Bool) -> Void = { _ in }
 
     @State private var scrubbing = false
     @State private var scrubValue: Double = 0
@@ -32,7 +34,8 @@ public struct PlayerControlsOverlay: View {
         onClose: @escaping () -> Void = {}, onToggleOrientation: @escaping () -> Void = {},
         onPiP: @escaping () -> Void = {}, onPrev: @escaping () -> Void = {},
         onNext: @escaping () -> Void = {}, onEpisodes: @escaping () -> Void = {},
-        onBackgroundTap: @escaping () -> Void = {}
+        onBackgroundTap: @escaping () -> Void = {},
+        onMenuInteraction: @escaping (Bool) -> Void = { _ in }
     ) {
         self.model = model; self.title = title
         self.statusTime = statusTime; self.statusSpeed = statusSpeed
@@ -41,6 +44,7 @@ public struct PlayerControlsOverlay: View {
         self.onClose = onClose; self.onToggleOrientation = onToggleOrientation
         self.onPiP = onPiP; self.onPrev = onPrev; self.onNext = onNext; self.onEpisodes = onEpisodes
         self.onBackgroundTap = onBackgroundTap
+        self.onMenuInteraction = onMenuInteraction
     }
 
     public var body: some View {
@@ -98,7 +102,7 @@ public struct PlayerControlsOverlay: View {
         Menu {
             Section("倍速") {
                 ForEach(model.availableRates, id: \.self) { r in
-                    Button { model.setRate(r) } label: {
+                    Button { onMenuInteraction(false); model.setRate(r) } label: {
                         if model.rate == r { Label(rateLabel(r), systemImage: "checkmark") }
                         else { Text(rateLabel(r)) }
                     }
@@ -112,6 +116,7 @@ public struct PlayerControlsOverlay: View {
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.7)))
         }
         .menuStyle(.button).buttonStyle(.plain)
+        .simultaneousGesture(TapGesture().onEnded { onMenuInteraction(true) })
     }
 
     // MARK: 底部
@@ -202,7 +207,7 @@ public struct PlayerControlsOverlay: View {
             Section("音轨") {
                 if model.audioTracks.isEmpty { Text("无") }
                 ForEach(model.audioTracks) { t in
-                    Button { model.selectAudioTrack(t.id) } label: {
+                    Button { onMenuInteraction(false); model.selectAudioTrack(t.id) } label: {
                         if t.id == model.selectedAudioTrackID { Label(t.title, systemImage: "checkmark") }
                         else { Text(t.title) }
                     }
@@ -211,17 +216,18 @@ public struct PlayerControlsOverlay: View {
             .tint(.primary)
         } label: { Image(systemName: "waveform").font(.title3) }
         .menuStyle(.button).buttonStyle(.plain)
+        .simultaneousGesture(TapGesture().onEnded { onMenuInteraction(true) })
     }
 
     private var subtitleMenu: some View {
         Menu {
             Section("字幕") {
-                Button { model.selectSubtitle(nil) } label: {
+                Button { onMenuInteraction(false); model.selectSubtitle(nil) } label: {
                     if model.selectedSubtitleTrackID == nil { Label("关闭", systemImage: "checkmark") }
                     else { Text("关闭") }
                 }
                 ForEach(model.subtitles) { t in
-                    Button { model.selectSubtitle(t.id) } label: {
+                    Button { onMenuInteraction(false); model.selectSubtitle(t.id) } label: {
                         if t.id == model.selectedSubtitleTrackID { Label(t.title, systemImage: "checkmark") }
                         else { Text(t.title) }
                     }
@@ -230,6 +236,7 @@ public struct PlayerControlsOverlay: View {
             .tint(.primary)
         } label: { Image(systemName: "captions.bubble").font(.title3) }
         .menuStyle(.button).buttonStyle(.plain)
+        .simultaneousGesture(TapGesture().onEnded { onMenuInteraction(true) })
     }
 
     // MARK: Helpers
